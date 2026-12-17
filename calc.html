@@ -2,142 +2,169 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Simple Calculator</title>
+    <title>Modern Calculator</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f2f2f2;
+            margin: 0;
+            height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
         }
 
         .calculator {
-            background-color: #222;
-            padding: 20px;
-            border-radius: 15px;
-            width: 280px;
+            width: 320px;
+            padding: 25px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
         }
 
         #display {
             width: 100%;
-            height: 50px;
-            margin-bottom: 15px;
-            font-size: 25px;
-            text-align: right;
+            height: 75px;
+            margin-bottom: 20px;
             border: none;
-            border-radius: 5px;
-            box-sizing: border-box;
-            padding: 10px;
+            outline: none;
+            background: transparent;
+            color: white;
+            font-size: 32px;
+            text-align: right;
         }
 
         .buttons {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
+            gap: 12px;
         }
 
         button {
-            height: 50px;
-            font-size: 20px;
+            height: 55px;
             border: none;
-            border-radius: 8px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
             cursor: pointer;
-            background-color: #444;
+            background: #333;
             color: white;
+            transition: 0.2s;
         }
 
         button:hover {
-            background-color: #666;
+            transform: scale(1.07);
+            background: #555;
         }
 
         .operator {
-            background-color: orange;
+            background: #ff9500;
         }
 
-        .clear {
-            background-color: red;
+        .special {
+            background: #a5a5a5;
+            color: black;
         }
 
         .equal {
-            background-color: green;
+            background: #28a745;
+        }
+
+        .zero {
+            grid-column: span 2;
         }
     </style>
 </head>
 
 <body>
 
-    <div class="calculator">
+<div class="calculator">
 
-        <input type="text" id="display" readonly>
+    <input type="text" id="display" readonly placeholder="0">
 
-        <div class="buttons">
+    <div class="buttons">
 
-            <button class="clear" onclick="clearDisplay()">C</button>
-            <button onclick="deleteLast()">DEL</button>
-            <button class="operator" onclick="appendValue('/')">/</button>
-            <button class="operator" onclick="appendValue('*')">*</button>
+        <button class="special" onclick="clearDisplay()">AC</button>
+        <button class="special" onclick="toggleSign()">+/-</button>
+        <button class="special" onclick="percentage()">%</button>
+        <button class="operator" onclick="appendValue('/')">÷</button>
 
-            <button onclick="appendValue('7')">7</button>
-            <button onclick="appendValue('8')">8</button>
-            <button onclick="appendValue('9')">9</button>
-            <button class="operator" onclick="appendValue('-')">-</button>
+        <button onclick="appendValue('7')">7</button>
+        <button onclick="appendValue('8')">8</button>
+        <button onclick="appendValue('9')">9</button>
+        <button class="operator" onclick="appendValue('*')">×</button>
 
-            <button onclick="appendValue('4')">4</button>
-            <button onclick="appendValue('5')">5</button>
-            <button onclick="appendValue('6')">6</button>
-            <button class="operator" onclick="appendValue('+')">+</button>
+        <button onclick="appendValue('4')">4</button>
+        <button onclick="appendValue('5')">5</button>
+        <button onclick="appendValue('6')">6</button>
+        <button class="operator" onclick="appendValue('-')">−</button>
 
-            <button onclick="appendValue('1')">1</button>
-            <button onclick="appendValue('2')">2</button>
-            <button onclick="appendValue('3')">3</button>
-            <button class="equal" onclick="calculate()">=</button>
+        <button onclick="appendValue('1')">1</button>
+        <button onclick="appendValue('2')">2</button>
+        <button onclick="appendValue('3')">3</button>
+        <button class="operator" onclick="appendValue('+')">+</button>
 
-            <button onclick="appendValue('0')">0</button>
-            <button onclick="appendValue('.')">.</button>
+        <button class="zero" onclick="appendValue('0')">0</button>
+        <button onclick="appendValue('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
 
-        </div>
     </div>
+</div>
 
-    <script>
-        function appendValue(value) {
-            document.getElementById("display").value += value;
-        }
+<script>
 
-        function clearDisplay() {
-            document.getElementById("display").value = "";
-        }
+    function appendValue(value) {
+        document.getElementById("display").value += value;
+    }
 
-        function deleteLast() {
-            let display = document.getElementById("display");
-            display.value = display.value.slice(0, -1);
-        }
+    function clearDisplay() {
+        document.getElementById("display").value = "";
+    }
 
-        function calculate() {
-            let display = document.getElementById("display");
+    function calculate() {
+        let display = document.getElementById("display");
 
-            try {
-                let expression = display.value;
+        try {
+            let expression = display.value;
 
-                if (!/^[0-9+\-*/.() ]+$/.test(expression)) {
-                    throw new Error("Invalid input");
-                }
-
-                let result = Function(
-                    '"use strict"; return (' + expression + ')'
-                )();
-
-                display.value = Number.isFinite(result)
-                    ? result
-                    : "Error";
-
-            } catch {
-                display.value = "Error";
+            if (!/^[0-9+\-*/.() ]+$/.test(expression)) {
+                throw new Error("Invalid input");
             }
+
+            let result = Function(
+                '"use strict"; return (' + expression + ')'
+            )();
+
+            display.value = Number.isFinite(result) ? result : "Error";
+
+        } catch {
+            display.value = "Error";
         }
-    </script>
+    }
+
+    function percentage() {
+        let display = document.getElementById("display");
+        if (display.value !== "") {
+            let value = Number(display.value);
+            display.value = value / 100;
+        }
+    }
+
+    function toggleSign() {
+        let display = document.getElementById("display");
+
+        if (display.value !== "") {
+            let value = Number(display.value);
+            display.value = value * -1;
+        }
+    }
+
+</script>
 
 </body>
 </html>
